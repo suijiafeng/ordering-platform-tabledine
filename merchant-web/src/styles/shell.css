@@ -104,8 +104,10 @@
   outline-offset: 1px;
 }
 .td-nav-item.is-active {
-  background: var(--td-primary) !important;
+  background: var(--td-sider-2) !important;
   color: #fff !important;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
 }
 .td-nav-icon {
   width: 18px;
@@ -318,7 +320,7 @@
 }
 .td-tab-count.is-hot {
   background: var(--td-primary-bg);
-  color: var(--td-primary);
+  color: var(--td-accent-ink);
   font-weight: 600;
 }
 .td-orders-card .ant-tabs-nav {
@@ -372,19 +374,42 @@
 
 /* ---------- 共用：桌号块 ---------- */
 .td-table-badge {
-  width: 40px;
-  height: 40px;
+  min-width: 40px;
+  max-width: 88px;
+  min-height: 36px;
+  padding: 4px 8px;
   flex: none;
-  border-radius: 10px;
-  display: grid;
+  border: 1px solid var(--td-border);
+  border-radius: 6px;
+  display: inline-grid;
   place-items: center;
   background: var(--td-fill);
   color: var(--td-text);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-/* ---------- 手机：订单状态胶囊（横向滑动） ---------- */
+.td-kitchen-order {
+  cursor: pointer;
+}
+.td-kitchen-order:focus-visible,
+.td-chip:focus-visible {
+  outline: 2px solid var(--td-accent-ink);
+  outline-offset: 2px;
+}
+.td-kitchen-table {
+  min-height: 44px;
+  min-width: 52px;
+  max-width: 100%;
+  align-self: flex-start;
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* ---------- 手机：订单状态（横向滑动） ---------- */
 .td-chips {
   display: flex;
   gap: 8px;
@@ -399,9 +424,9 @@
 }
 .td-chip {
   flex: none;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
   border: 1px solid var(--td-border);
   background: var(--td-card);
   color: var(--td-text);
@@ -411,9 +436,10 @@
   cursor: pointer;
 }
 .td-chip.is-on {
-  background: var(--td-primary);
-  border-color: var(--td-primary);
-  color: #fff;
+  background: var(--td-primary-bg);
+  border-color: var(--td-primary-border);
+  color: var(--td-accent-ink);
+  font-weight: 600;
 }
 .td-chip-n {
   margin-left: 4px;
@@ -421,11 +447,11 @@
   color: var(--td-text-2);
 }
 .td-chip-n.is-hot {
-  color: var(--td-primary);
+  color: var(--td-accent-ink);
   font-weight: 600;
 }
 .td-chip.is-on .td-chip-n {
-  color: #fff;
+  color: inherit;
 }
 .td-card-actions {
   display: grid;
@@ -466,7 +492,7 @@
   font-size: 20px;
 }
 .td-tabbar button.is-on {
-  color: var(--td-primary);
+  color: var(--td-accent-ink);
 }
 .td-tabbar-badge {
   position: absolute;
