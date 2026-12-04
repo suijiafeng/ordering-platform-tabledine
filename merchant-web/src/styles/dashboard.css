@@ -103,7 +103,7 @@ button.td-kpi:hover {
   color: #16a34a;
 }
 .td-down {
-  color: #dc2626;
+  color: var(--td-error-ink);
 }
 .td-flat {
   color: var(--td-text-3);
@@ -235,7 +235,7 @@ button.td-kpi:hover {
   color: var(--td-text-3);
 }
 .td-kq-box .td-kq-sub.is-warn {
-  color: #dc2626;
+  color: var(--td-error-ink);
 }
 .td-stack {
   display: flex;
@@ -318,7 +318,7 @@ button.td-kpi:hover {
 }
 .td-tile.is-pending {
   background: rgba(217, 119, 6, 0.1);
-  color: #b45309;
+  color: var(--td-warning-ink);
   border-color: rgba(217, 119, 6, 0.25);
 }
 .td-tile-legend {

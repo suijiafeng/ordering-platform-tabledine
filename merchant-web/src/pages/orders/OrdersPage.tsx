@@ -217,7 +217,7 @@ export default function OrdersPage() {
           <Typography.Text ellipsis={{ tooltip: true }} style={{ maxWidth: 360 }}>
             {r.items.map((i) => `${i.dishName}${i.specDesc ? `(${i.specDesc})` : ''} ×${i.quantity}`).join('、') || '-'}
           </Typography.Text>
-          {r.remark && <Typography.Text ellipsis={{ tooltip: r.remark }} style={{ fontSize: 12, color: '#D97706', maxWidth: 360 }}>备注：{r.remark}</Typography.Text>}
+          {r.remark && <Typography.Text ellipsis={{ tooltip: r.remark }} style={{ fontSize: 12, color: 'var(--td-warning-ink)', maxWidth: 360 }}>备注：{r.remark}</Typography.Text>}
         </Space>
       ),
     },
@@ -293,7 +293,7 @@ export default function OrdersPage() {
       <div style={{ marginTop: 8 }}>
         {r.items.map((i) => `${i.dishName}${i.specDesc ? `(${i.specDesc})` : ''} ×${i.quantity}`).join('、') || '-'}
       </div>
-      {r.remark && <div style={{ fontSize: 12, color: '#D97706' }}>备注：{r.remark}</div>}
+      {r.remark && <div style={{ fontSize: 12, color: 'var(--td-warning-ink)' }}>备注：{r.remark}</div>}
     </div>
   )
 

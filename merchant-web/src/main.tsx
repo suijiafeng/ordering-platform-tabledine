@@ -29,6 +29,8 @@ function BodyBackground() {
       '--td-primary-bg': token.colorPrimaryBg,
       '--td-primary-border': token.colorPrimaryBorder,
       '--td-accent-ink': token.colorLink,
+      '--td-error-ink': token.colorErrorText,
+      '--td-warning-ink': token.colorWarningText,
       '--td-text': token.colorText,
       '--td-text-2': token.colorTextSecondary,
       '--td-text-3': token.colorTextTertiary,

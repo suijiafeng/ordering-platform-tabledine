@@ -372,6 +372,14 @@
   padding-right: 20px;
 }
 
+/* 状态标签的文字使用主题的文字色，和图标、边框使用的信号色区分。 */
+:root .ant-tag.ant-tag-error {
+  color: var(--td-error-ink);
+}
+:root .ant-tag.ant-tag-warning {
+  color: var(--td-warning-ink);
+}
+
 /* ---------- 共用：桌号块 ---------- */
 .td-table-badge {
   min-width: 40px;

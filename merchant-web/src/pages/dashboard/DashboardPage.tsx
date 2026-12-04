@@ -264,13 +264,13 @@ export default function DashboardPage() {
           </div>
           <div className="td-kq-box">
             <div className="td-kq-top">待送餐 <b>{readyList.length}</b></div>
-            <div className="td-kq-sub" style={readyList[0] ? { color: '#D97706' } : undefined}>
+            <div className="td-kq-sub" style={readyList[0] ? { color: 'var(--td-warning-ink)' } : undefined}>
               {readyList[0] ? `${readyList[0].tableCode ?? ''} 已等 ${dayjs().diff(dayjs(readyList[0].readyAt ?? readyList[0].createdAt), 'minute')} 分钟` : '暂无'}
             </div>
           </div>
         </div>
         <div style={{ marginTop: 16, fontSize: 13, color: 'var(--td-text-2)' }}>
-          今日出餐 <b style={{ color: 'var(--td-text)' }}>{prep.served}</b> 单 · 超时 <b style={{ color: prep.slow ? '#DC2626' : 'var(--td-text)' }}>{prep.slow}</b> 单 · 平均 <b style={{ color: 'var(--td-text)' }}>{prep.avgMinutes !== null ? prep.avgMinutes.toFixed(1) : '—'}</b> 分钟
+          今日出餐 <b style={{ color: 'var(--td-text)' }}>{prep.served}</b> 单 · 超时 <b style={{ color: prep.slow ? 'var(--td-error-ink)' : 'var(--td-text)' }}>{prep.slow}</b> 单 · 平均 <b style={{ color: 'var(--td-text)' }}>{prep.avgMinutes !== null ? prep.avgMinutes.toFixed(1) : '—'}</b> 分钟
         </div>
         <div className="td-stack" role="img" aria-label={`出餐用时分布：10 分钟内 ${prep.fast} 单，10 到 15 分钟 ${prep.normal} 单，超过 15 分钟 ${prep.slow} 单`}>
           <span style={{ width: `${(prep.fast / prepTotal) * 100}%`, background: '#16A34A' }} />
@@ -406,7 +406,7 @@ export default function DashboardPage() {
               <span className="td-money" style={{ fontSize: 18 }}>{formatYuan(o.payAmount)}</span>
             </div>
             <div style={{ marginTop: 10 }}>{summarizeItems(o)}</div>
-            {o.remark && <div style={{ fontSize: 12, color: '#D97706' }}>备注：{o.remark}</div>}
+            {o.remark && <div style={{ fontSize: 12, color: 'var(--td-warning-ink)' }}>备注：{o.remark}</div>}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 8, marginTop: 12 }}>
               <Button size="large" onClick={() => setDetail(o.orderNo)}>详情</Button>
               <ConfirmButton size="large" type="primary" loading={acting === o.orderNo} confirmText={`确认接单${o.tableCode ? `（${o.tableCode} 桌）` : ''}？`} onConfirm={() => void accept(o)}>接单</ConfirmButton>

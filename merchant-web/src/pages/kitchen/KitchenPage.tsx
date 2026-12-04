@@ -188,7 +188,7 @@ export default function KitchenPage() {
           </Typography.Text>
         </div>
         {cancelApplying && (
-          <div style={{ background: token.colorErrorBg, color: token.colorError, borderRadius: 8, padding: '6px 12px', marginTop: 8, fontSize: 16, fontWeight: 600 }}>
+          <div style={{ background: token.colorErrorBg, color: token.colorErrorText, borderRadius: 8, padding: '6px 12px', marginTop: 8, fontSize: 16, fontWeight: 600 }}>
             顾客申请取消，等待前厅处理，先不要制作
           </div>
         )}
