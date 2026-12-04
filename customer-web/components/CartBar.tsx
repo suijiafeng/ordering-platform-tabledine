@@ -37,11 +37,11 @@ function BalanceHint({ count, total, loggedIn, balance }: { count: number; total
     const remain = balance - total
     return <span className="sub">余额 ¥{yuan(balance)} · 支付后剩 ¥{yuan(remain)}</span>
   }
-  if (loggedIn) return <span className="sub">共 {count} 件，登录余额支付</span>
+  if (loggedIn) return <span className="sub">共 {count} 件 · 会员余额支付</span>
   return <span className="sub">共 {count} 件，登录后余额支付</span>
 }
 
-/** 底部悬浮购物车（手机/平板）与宽屏常驻购物车面板共用同一份状态 */
+/** 手机和平板的购物车底栏与宽屏购物车面板共用同一份状态 */
 export function CartBar({ disabled }: { disabled: boolean }) {
   const router = useRouter()
   const { table, items, setQuantity, clear } = useOrdering()

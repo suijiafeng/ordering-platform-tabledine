@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, App, Button, Card, Col, Empty, Row, Select, Space, Switch, Tag, Typography, theme as antdTheme } from 'antd'
-import { CheckOutlined, FireOutlined, SoundOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Card, Col, Empty, Row, Select, Space, Switch, Typography, theme as antdTheme } from 'antd'
+import { SoundOutlined } from '@ant-design/icons'
 import { kitchenQueue, readyOrder, startCooking } from '../../api/order'
 import type { OrderSummary } from '../../api/types'
 import { usePollStore } from '../../hooks/useOrderPoll'
@@ -163,12 +163,9 @@ export default function KitchenPage() {
     return (
       <Card
         key={o.id}
+        className="td-kitchen-order"
         size="small"
-        style={{
-          border: `1px solid ${overdue ? token.colorError : token.colorBorderSecondary}`,
-          borderRadius: 12,
-          opacity: done && !overdue ? 0.85 : 1,
-        }}
+        variant="outlined"
         styles={{ body: { padding: done ? 16 : 20 } }}
         onClick={() => setDetail(o.orderNo)}
         // 键盘也能打开详情：Tab 聚焦卡片，回车 / 空格打开；卡片里的按钮自己处理按键
@@ -182,17 +179,16 @@ export default function KitchenPage() {
             setDetail(o.orderNo)
           }
         }}
-        hoverable
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Typography.Title level={2} style={{ margin: 0, fontSize: done ? 26 : 34, overflowWrap: 'anywhere' }}>{o.tableCode ?? '-'}</Typography.Title>
+          <h2 className="td-table-badge td-kitchen-table">{o.tableCode ?? '—'}</h2>
           <Typography.Text type={overdue ? 'danger' : 'secondary'} strong={overdue} style={{ fontSize: 14 }}>
-            {overdue && <Tag color="error" style={{ marginInlineEnd: 6 }}>超时</Tag>}
+            {overdue && '超时 · '}
             {meta.sinceText} {elapsed(meta.since(o))}
           </Typography.Text>
         </div>
         {cancelApplying && (
-          <div style={{ background: token.colorErrorBg, color: token.colorError, borderRadius: 8, padding: '6px 12px', marginTop: 8, fontSize: 16, fontWeight: 600 }}>
+          <div style={{ background: token.colorErrorBg, color: token.colorErrorText, borderRadius: 8, padding: '6px 12px', marginTop: 8, fontSize: 16, fontWeight: 600 }}>
             顾客申请取消，等待前厅处理，先不要制作
           </div>
         )}
@@ -217,12 +213,10 @@ export default function KitchenPage() {
             type="primary"
             size="large"
             block
-            danger={overdue}
-            icon={st === 'TODO' ? <FireOutlined /> : <CheckOutlined />}
             loading={acting.has(o.orderNo)}
             disabled={cancelApplying}
             // 厨房油手 / 戴手套也能点准：按钮 ≥ 64px 高、大字号；弹出确认框后再执行，防止点错卡片
-            style={{ minHeight: 64, height: 'auto', padding: '12px 16px', whiteSpace: 'normal', lineHeight: 1.4, fontSize: 20, borderRadius: 12, background: overdue || st === 'TODO' ? undefined : token.colorSuccess }}
+            style={{ minHeight: 64, height: 'auto', padding: '12px 16px', whiteSpace: 'normal', lineHeight: 1.4, fontSize: 20, borderRadius: 8 }}
             confirmText={st === 'TODO' ? `确认开始制作（桌 ${o.tableCode ?? ''}）？` : `确认制作完成（桌 ${o.tableCode ?? ''}）？`}
             onConfirm={() => void act(o)}
           >

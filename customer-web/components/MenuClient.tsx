@@ -151,10 +151,10 @@ export function MenuClient() {
     if (scrollStopTimer.current) window.clearTimeout(scrollStopTimer.current)
     scrollStopTimer.current = window.setTimeout(() => { scrollingTo.current = null }, 700)
     if (containerScrolls()) {
-      container.scrollTo({ top: container.scrollTop + section.getBoundingClientRect().top - container.getBoundingClientRect().top, behavior: 'smooth' })
+      container.scrollTo({ top: container.scrollTop + section.getBoundingClientRect().top - container.getBoundingClientRect().top })
     } else {
       const top = section.getBoundingClientRect().top + window.scrollY - 24
-      window.scrollTo({ top, behavior: 'smooth' })
+      window.scrollTo({ top })
     }
   }
 
@@ -199,7 +199,7 @@ export function MenuClient() {
     if (dish.soldOut) {
       action = <span className="t-note">已售罄</span>
     } else if (hasOptions(dish)) {
-      action = <PillButton size="sm" onClick={() => addDish(dish)}>选规格</PillButton>
+      action = <PillButton size="sm" variant="outline" onClick={() => addDish(dish)}>选规格</PillButton>
     } else {
       action = (
         <Stepper
@@ -269,12 +269,9 @@ export function MenuClient() {
       <header className="menu-hero">
         <div className="menu-hero-inner">
           <div className="menu-hero-row">
-            <div className="menu-brand">
-              <span className="menu-mark" aria-hidden="true">{table.storeName.trim().charAt(0) || '餐'}</span>
-              <div>
-                <div className="menu-store">{table.storeName}</div>
-                <div className="menu-table"><span className="menu-table-badge">{table.tableCode}桌</span><span>堂食 · {table.storeOpen ? '营业中' : '已打烊'}</span></div>
-              </div>
+            <div>
+              <h1 className="menu-store">{table.storeName}</h1>
+              <div className="menu-table"><span className="table-mark">{table.tableCode}桌</span><span>堂食 · {table.storeOpen ? '营业中' : '已打烊'}</span></div>
             </div>
             {accountButton()}
           </div>

@@ -186,10 +186,10 @@ export default function CheckoutPage() {
           </div>
         )}
         <Card className="table-card">
-          <span className="table-mark" aria-hidden="true">{table.tableCode}</span>
-          <div>
-            <div className="value">{table.tableCode}桌 · 堂食</div>
-            <div className="checkout-store"><strong>{table.storeName}</strong></div>
+          <span className="table-mark">{table.tableCode}桌</span>
+          <div className="checkout-store">
+            <strong>{table.storeName}</strong>
+            <span>堂食</span>
           </div>
           <button className="text-action table-switch" onClick={() => void alertDialog('不是这桌？', '请扫描正确桌台上的二维码后再下单。已选菜品会保留。')}>不是这桌？</button>
         </Card>

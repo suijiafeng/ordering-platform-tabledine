@@ -17,15 +17,13 @@ import { useLatestRequest } from '../../hooks/useLatestRequest'
 import { useVisiblePolling } from '../../hooks/useVisiblePolling'
 import { useIsMobile } from '../../hooks/useIsMobile'
 import { ignoreShownError } from '../../utils/errors'
-import { useAuthStore } from '../../store/auth'
 import { useOrderEvents } from '../../store/orderEvents'
 import SyncStatus from '../../components/SyncStatus'
 import ConfirmButton from '../../components/ConfirmButton'
 import HourlyTrendChart from '../../components/HourlyTrendChart'
-import Sparkline from '../../components/Sparkline'
 import OrderDetailDrawer from '../orders/OrderDetailDrawer'
 import { summarizeItems } from '../../components/NewOrderBanner'
-import { changeRate, chartHours, greeting, hourlySeries, prepStats, tableStates } from './dashboardData'
+import { changeRate, chartHours, hourlySeries, prepStats, tableStates } from './dashboardData'
 import '../../styles/dashboard.css'
 import { storeTime, storeToday } from '../../utils/storeTime'
 
@@ -48,7 +46,7 @@ function waitMinutes(o: OrderSummary): number {
 
 function WaitTag({ order }: { order: OrderSummary }) {
   const m = waitMinutes(order)
-  return <Tag color={m >= 3 ? 'error' : 'default'} icon={<ClockCircleOutlined />} style={{ marginInlineEnd: 0 }}>{m < 1 ? '等待 刚刚' : `等待 ${m} 分钟`}</Tag>
+  return <Tag color={m >= 3 ? 'error' : 'default'} icon={<ClockCircleOutlined />} style={{ marginInlineEnd: 0 }}>{m < 1 ? '刚收到' : `已等 ${m} 分钟`}</Tag>
 }
 
 /** 工作台（R4）：今日 KPI、分时趋势、待处理、后厨队列、热销、桌台状态；手机上改为概览卡 + 待接单卡片 */
@@ -57,7 +55,6 @@ export default function DashboardPage() {
   const isOwner = useIsOwner()
   const isMobile = useIsMobile()
   const { message } = App.useApp()
-  const staffName = useAuthStore((s) => s.staff?.name ?? '')
   const counts = usePollStore((s) => s.counts)
   const bump = useOrderEvents((s) => s.bump)
   const orderEvents = useOrderEvents((s) => s.version)
@@ -181,7 +178,6 @@ export default function DashboardPage() {
   const rate = changeRate(net, yAmountSoFar)
   const orderDelta = stats ? orderCount - yOrdersSoFar : 0
   const avgTicket = orderCount ? (stats?.paidAmount ?? 0) / orderCount : 0
-  const daily = stats?.daily ?? []
   const refundSum = refunds.reduce((s, r) => s + r.amount, 0)
   const now = storeTime()
   const openState = store ? (store.businessStatus === 1 ? '营业中' : '已暂停营业') : ''
@@ -227,7 +223,7 @@ export default function DashboardPage() {
     <section className="td-card" aria-label="待处理">
       <div className="td-card-h">
         <h3>待处理</h3>
-        {pendingCount + cancelCount + refundCount > 0 && <Tag color="error" style={{ marginInlineEnd: 0 }}>{pendingCount + cancelCount + refundCount}</Tag>}
+        {pendingCount + cancelCount + refundCount > 0 && <span className="td-muted">{pendingCount + cancelCount + refundCount} 项</span>}
         <span className="td-extra"><Button type="link" size="small" onClick={() => navigate('/orders')}>全部订单 <RightOutlined /></Button></span>
       </div>
       <div className="td-card-b" style={{ paddingTop: 12 }}>
@@ -268,13 +264,13 @@ export default function DashboardPage() {
           </div>
           <div className="td-kq-box">
             <div className="td-kq-top">待送餐 <b>{readyList.length}</b></div>
-            <div className="td-kq-sub" style={readyList[0] ? { color: '#D97706' } : undefined}>
+            <div className="td-kq-sub" style={readyList[0] ? { color: 'var(--td-warning-ink)' } : undefined}>
               {readyList[0] ? `${readyList[0].tableCode ?? ''} 已等 ${dayjs().diff(dayjs(readyList[0].readyAt ?? readyList[0].createdAt), 'minute')} 分钟` : '暂无'}
             </div>
           </div>
         </div>
         <div style={{ marginTop: 16, fontSize: 13, color: 'var(--td-text-2)' }}>
-          今日出餐 <b style={{ color: 'var(--td-text)' }}>{prep.served}</b> 单 · 超时 <b style={{ color: prep.slow ? '#DC2626' : 'var(--td-text)' }}>{prep.slow}</b> 单 · 平均 <b style={{ color: 'var(--td-text)' }}>{prep.avgMinutes !== null ? prep.avgMinutes.toFixed(1) : '—'}</b> 分钟
+          今日出餐 <b style={{ color: 'var(--td-text)' }}>{prep.served}</b> 单 · 超时 <b style={{ color: prep.slow ? 'var(--td-error-ink)' : 'var(--td-text)' }}>{prep.slow}</b> 单 · 平均 <b style={{ color: 'var(--td-text)' }}>{prep.avgMinutes !== null ? prep.avgMinutes.toFixed(1) : '—'}</b> 分钟
         </div>
         <div className="td-stack" role="img" aria-label={`出餐用时分布：10 分钟内 ${prep.fast} 单，10 到 15 分钟 ${prep.normal} 单，超过 15 分钟 ${prep.slow} 单`}>
           <span style={{ width: `${(prep.fast / prepTotal) * 100}%`, background: '#16A34A' }} />
@@ -355,8 +351,11 @@ export default function DashboardPage() {
       <div className="td-dash">
         {syncBanner}
         <div>
-          <h2 style={{ margin: 0, fontSize: 20 }}>{greeting(now.hour())}，{staffName}</h2>
-          <div className="td-dash-sub">{store?.name}{store && <> · <span className={`td-dot${store.businessStatus === 1 ? '' : ' is-off'}`} /> {openState} {store.businessHours ?? ''}</>}</div>
+          <h2 className="td-dash-title">{store?.name ?? '今日经营'}</h2>
+          <div className="td-dash-sub">
+            {now.format('M 月 D 日')} 周{WEEK[now.day()]}
+            {store && <><span className={`td-dot${store.businessStatus === 1 ? '' : ' is-off'}`} />{openState} {store.businessHours ?? ''}</>}
+          </div>
         </div>
         {isOwner && (
           <div className="td-hero">
@@ -364,8 +363,8 @@ export default function DashboardPage() {
             <div className="td-hero-value">{stats ? (net / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</div>
             <div className="td-hero-sub">{rate === null ? '昨日同时段无数据' : rate === 0 ? '与昨日同时段持平' : `${rate > 0 ? '▲' : '▼'} ${Math.abs(rate * 100).toFixed(1)}% 较昨日同时段`}</div>
             <div className="td-hero-grid">
-              <div><b>{orderCount}</b><span>订单</span></div>
-              <div><b>{formatYuan(Math.round(avgTicket))}</b><span>客单价</span></div>
+              <div><b>{stats ? orderCount : '—'}</b><span>订单</span></div>
+              <div><b>{stats ? formatYuan(Math.round(avgTicket)) : '—'}</b><span>客单价</span></div>
               <div><b>{diningCount}/{tableList.length}</b><span>用餐桌台</span></div>
             </div>
           </div>
@@ -373,7 +372,7 @@ export default function DashboardPage() {
         <div className="td-mini">
           <button type="button" className={`td-card td-kpi${pendingCount ? ' is-alert' : ''}`} onClick={() => navigate('/orders?status=PAID')}>
             <span className="td-kpi-top">待接单</span>
-            <span className="td-kpi-value" style={{ color: pendingCount ? '#DC2626' : undefined }}>{pendingCount}</span>
+            <span className="td-kpi-value">{pendingCount}</span>
           </button>
           <button type="button" className="td-card td-kpi" onClick={() => navigate('/kitchen')}>
             <span className="td-kpi-top">后厨待制作</span>
@@ -382,7 +381,7 @@ export default function DashboardPage() {
           {isOwner ? (
             <button type="button" className="td-card td-kpi" onClick={() => navigate('/refunds?status=APPLYING')}>
               <span className="td-kpi-top">退款待审</span>
-              <span className="td-kpi-value" style={{ color: refundCount ? '#D97706' : undefined }}>{refundCount}</span>
+              <span className="td-kpi-value">{refundCount}</span>
             </button>
           ) : (
             <button type="button" className="td-card td-kpi" onClick={() => navigate('/orders?status=READY')}>
@@ -393,7 +392,7 @@ export default function DashboardPage() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <b style={{ fontSize: 16 }}>待接单</b>
-          {pendingCount > 0 && <Tag color="error" style={{ marginInlineEnd: 0 }}>{pendingCount}</Tag>}
+          {pendingCount > 0 && <span className="td-muted">{pendingCount} 单</span>}
           <Button type="link" size="small" style={{ marginLeft: 'auto' }} onClick={() => navigate('/orders?status=PAID')}>全部 <RightOutlined /></Button>
         </div>
         {pending.length === 0 ? <div className="td-card td-card-b"><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="没有待接单的订单" /></div> : pending.slice(0, 3).map((o) => (
@@ -401,13 +400,13 @@ export default function DashboardPage() {
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <span className="td-table-badge">{o.tableCode ?? '外带'}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="td-line" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><Tag color="orange" style={{ marginInlineEnd: 0 }}>待接单</Tag><WaitTag order={o} /></div>
+                <WaitTag order={o} />
                 <div style={{ fontSize: 12, color: 'var(--td-text-3)' }}>{storeTime(o.createdAt).format('HH:mm')} · {o.peopleCount} 人</div>
               </div>
               <span className="td-money" style={{ fontSize: 18 }}>{formatYuan(o.payAmount)}</span>
             </div>
             <div style={{ marginTop: 10 }}>{summarizeItems(o)}</div>
-            {o.remark && <div style={{ fontSize: 12, color: '#D97706' }}>备注：{o.remark}</div>}
+            {o.remark && <div style={{ fontSize: 12, color: 'var(--td-warning-ink)' }}>备注：{o.remark}</div>}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 8, marginTop: 12 }}>
               <Button size="large" onClick={() => setDetail(o.orderNo)}>详情</Button>
               <ConfirmButton size="large" type="primary" loading={acting === o.orderNo} confirmText={`确认接单${o.tableCode ? `（${o.tableCode} 桌）` : ''}？`} onConfirm={() => void accept(o)}>接单</ConfirmButton>
@@ -426,7 +425,7 @@ export default function DashboardPage() {
       {syncBanner}
       <div className="td-dash-head">
         <div>
-          <h2>{greeting(now.hour())}，{staffName}</h2>
+          <h2 className="td-dash-title">{store?.name ?? '今日经营'}</h2>
           <div className="td-dash-sub">
             {now.format('M 月 D 日')} 周{WEEK[now.day()]}
             {store && <> · 营业时间 {store.businessHours ?? '未设置'} · <span className={`td-dot${store.businessStatus === 1 ? '' : ' is-off'}`} />{openState}</>}
@@ -445,15 +444,15 @@ export default function DashboardPage() {
         {isOwner ? (
           <>
             <div className="td-card td-kpi">
-              <span className="td-kpi-top">今日实收<Sparkline values={daily.map((d) => d.netIncome)} /></span>
+              <span className="td-kpi-top">今日实收</span>
               <span className="td-kpi-value">{stats ? (net / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}<small>元</small></span>
               <span className="td-kpi-foot">{stats && <Rate v={rate} suffix="较昨日同时段" />}</span>
             </div>
             <div className="td-card td-kpi">
-              <span className="td-kpi-top">今日订单<Sparkline values={daily.map((d) => d.orderCount)} color="#2563EB" /></span>
+              <span className="td-kpi-top">今日订单</span>
               <span className="td-kpi-value">{stats ? orderCount : '—'}<small>单</small></span>
               <span className="td-kpi-foot">
-                {stats && <>{orderDelta === 0 ? <span className="td-flat">与昨日持平</span> : <span className={orderDelta > 0 ? 'td-up' : 'td-down'}>{orderDelta > 0 ? '▲' : '▼'} {Math.abs(orderDelta)} 单</span>} 客单价 {formatYuan(Math.round(avgTicket))}</>}
+                {stats && <><span>较昨日同时段{orderDelta === 0 ? '持平' : `${orderDelta > 0 ? '多' : '少'} ${Math.abs(orderDelta)} 单`}</span><span>客单价 {formatYuan(Math.round(avgTicket))}</span></>}
               </span>
             </div>
           </>
@@ -472,7 +471,7 @@ export default function DashboardPage() {
           </>
         )}
         <button type="button" className={`td-card td-kpi${pendingCount ? ' is-alert' : ''}`} onClick={() => navigate('/orders?status=PAID')}>
-          <span className="td-kpi-top">待接单{pendingCount > 0 && <Tag color="error" style={{ marginInlineEnd: 0 }}>需处理</Tag>}</span>
+          <span className="td-kpi-top">待接单</span>
           <span className="td-kpi-value">{pendingCount}<small>单</small></span>
           <span className="td-kpi-foot">{oldestPending ? `最久已等 ${waitMinutes(oldestPending)} 分钟` : '暂无待接单'}</span>
         </button>
